@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamamatsu Weather</title>
+    <style>
+        body { margin: 0; padding: 20px; font-family: -apple-system, sans-serif; background: linear-gradient(135deg, #74b9ff, #0984e3); color: white; text-align: center; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+        #weather { font-size: 1.5em; }
+        @media (max-width: 600px) { #weather { font-size: 1.2em; } }
+    </style>
+</head>
+<body>
+    <div id="weather">Loading...</div>
+    <script>
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=34.71&longitude=137.73&hourly=temperature_2m,precipitation_probability,weathercode&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&current_weather=true&timezone=Asia%2FTokyo')
+            .then(r => r.json())
+            .then(data => {
+                const now = data.current_weather;
+                const today = data.daily;
+                document.getElementById('weather').innerHTML = `
+                    <div>浜松現在:
+ ${Math.round(now.temperature)}°C
+ ${now.weathercode === 0 ? '晴れ' : '雨'}</div>
+                    <div>最高
+${Math.round(today.temperature_2m_max[0])}°C / 最低
+${Math.round(today.temperature_2m_min[0])}°C</div>
+                    <div>降水確率: ${today.precipitation_probability_max[0]}%</div>
+                `;
+            });
+    </script>
+</body>
+</html>
